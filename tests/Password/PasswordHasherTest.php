@@ -93,4 +93,20 @@ class PasswordHasherTest extends TestCase
         $this->expectException(PepperUnavailableException::class);
         $hasher->verify('password', '$argon2id$v=19$m=1024,t=1,p=1$...');
     }
+
+    public function testHashIsBoundToThePepperItWasCreatedWith(): void
+    {
+        $otherPepperProvider = new class () implements PasswordPepperProviderInterface {
+            public function getPepper(): string
+            {
+                return 'another-pepper-secret-of-32-bytes!';
+            }
+        };
+
+        $policy = new ArgonPolicyDTO(memoryCost: 1024, timeCost: 1, threads: 1);
+        $hash = $this->hasher->hash('my-secure-password');
+
+        $this->assertTrue((new PasswordHasher($this->pepperProvider, $policy))->verify('my-secure-password', $hash));
+        $this->assertFalse((new PasswordHasher($otherPepperProvider, $policy))->verify('my-secure-password', $hash));
+    }
 }
