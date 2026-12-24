@@ -6,13 +6,18 @@ namespace Maatify\Crypto\Tests\Security;
 
 use Closure;
 use DateTimeImmutable;
+use Maatify\Crypto\DX\CryptoContextFactory;
+use Maatify\Crypto\DX\CryptoDirectFactory;
+use Maatify\Crypto\DX\CryptoProvider;
 use Maatify\Crypto\HKDF\HKDFContext;
 use Maatify\Crypto\HKDF\HKDFKeyDeriver;
 use Maatify\Crypto\HKDF\HKDFPolicy;
 use Maatify\Crypto\HKDF\HKDFService;
 use Maatify\Crypto\KeyRotation\CryptoKeyInterface;
 use Maatify\Crypto\KeyRotation\DTO\CryptoKeyDTO;
+use Maatify\Crypto\KeyRotation\DTO\KeyRotationStateDTO;
 use Maatify\Crypto\KeyRotation\KeyProviderInterface;
+use Maatify\Crypto\KeyRotation\KeyRotationService;
 use Maatify\Crypto\KeyRotation\KeyStatusEnum;
 use Maatify\Crypto\KeyRotation\Policy\StrictSingleActiveKeyPolicy;
 use Maatify\Crypto\KeyRotation\Providers\InMemoryKeyProvider;
@@ -26,11 +31,14 @@ use Maatify\Crypto\Reversible\ReversibleCryptoAlgorithmEnum;
 use Maatify\Crypto\Reversible\ReversibleCryptoService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 use ReflectionParameter;
 use RuntimeException;
 use SensitiveParameter;
 use SensitiveParameterValue;
+use stdClass;
 use Throwable;
+use TypeError;
 
 /**
  * Secrets passed to the library must not reach exception traces, even when PHP records arguments.
@@ -144,6 +152,64 @@ final class SecretsInTracesTest extends TestCase
         yield 'policy does not find a decryption key' => [
             static fn () => (new StrictSingleActiveKeyPolicy())->decryptionKey(self::provider(), 'missing'),
         ];
+    }
+
+    /**
+     * A wrong type in one argument makes PHP record the others, even if the constructor never throws.
+     *
+     * @param class-string $class
+     * @param list<mixed> $arguments
+     */
+    #[DataProvider('mistypedConstructorCalls')]
+    public function testTypeErrorDoesNotExposeAnObjectThatHoldsSecrets(string $class, array $arguments): void
+    {
+        self::assertTrue($this->containsSecret($arguments), 'The arguments must hold the secret.');
+
+        try {
+            (new ReflectionClass($class))->newInstanceArgs($arguments);
+            self::fail('The constructor must reject the wrong type.');
+        } catch (TypeError $error) {
+            $frame = $error->getTrace()[0];
+            self::assertSame([$class, '__construct'], [$frame['class'] ?? null, $frame['function']]);
+            self::assertCount(count($arguments), $frame['args'] ?? []);
+            self::assertFalse($this->containsSecret($frame['args'] ?? []));
+        }
+    }
+
+    /**
+     * @return iterable<string, array{class-string, list<mixed>}>
+     */
+    public static function mistypedConstructorCalls(): iterable
+    {
+        $wrong = new stdClass();
+        $key = new CryptoKeyDTO('k1', self::SECRET, KeyStatusEnum::ACTIVE, new DateTimeImmutable('@0'));
+        $provider = new InMemoryKeyProvider([$key]);
+        $rotation = new KeyRotationService($provider, new StrictSingleActiveKeyPolicy());
+        $registry = new ReversibleCryptoAlgorithmRegistry();
+        $pepper = new class (self::SECRET) implements PasswordPepperProviderInterface {
+            public function __construct(private readonly string $pepper)
+            {
+            }
+
+            public function getPepper(): string
+            {
+                return $this->pepper;
+            }
+        };
+
+        yield 'key material' => [CryptoKeyDTO::class, ['k1', self::SECRET, $wrong, new DateTimeImmutable('@0')]];
+        yield 'key provider' => [KeyRotationService::class, [$provider, $wrong]];
+        yield 'active key' => [KeyRotationStateDTO::class, [$key, $wrong, []]];
+        yield 'inactive keys' => [KeyRotationStateDTO::class, [$wrong, [$key], []]];
+        yield 'retired keys' => [KeyRotationStateDTO::class, [$wrong, [], [$key]]];
+        yield 'context factory rotation' => [CryptoContextFactory::class, [$rotation, $wrong, $registry]];
+        yield 'direct factory rotation' => [CryptoDirectFactory::class, [$rotation, $wrong]];
+        yield 'context factory' => [
+            CryptoProvider::class,
+            [new CryptoContextFactory($rotation, new HKDFService(), $registry), $wrong],
+        ];
+        yield 'direct factory' => [CryptoProvider::class, [$wrong, new CryptoDirectFactory($rotation, $registry)]];
+        yield 'pepper provider' => [PasswordHasher::class, [$pepper, $wrong]];
     }
 
     /**

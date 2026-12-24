@@ -12,7 +12,7 @@ use Maatify\Crypto\Password\Pepper\PasswordPepperProviderInterface;
 final readonly class PasswordHasher implements PasswordHasherInterface
 {
     public function __construct(
-        private PasswordPepperProviderInterface $pepperProvider,
+        #[\SensitiveParameter] private PasswordPepperProviderInterface $pepperProvider,
         private ArgonPolicyDTO $argonPolicy
     ) {
 
