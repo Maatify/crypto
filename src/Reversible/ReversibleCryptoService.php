@@ -35,7 +35,7 @@ final readonly class ReversibleCryptoService
      */
     public function __construct(
         private ReversibleCryptoAlgorithmRegistry $registry,
-        private array $keys,
+        #[\SensitiveParameter] private array $keys,
         private string $activeKeyId,
         private ReversibleCryptoAlgorithmEnum $activeAlgorithm
     ) {
@@ -56,7 +56,7 @@ final readonly class ReversibleCryptoService
      * }
      * @throws Throwable
      */
-    public function encrypt(string $plain): array
+    public function encrypt(#[\SensitiveParameter] string $plain): array
     {
         $algorithm = $this->getAlgorithm($this->activeAlgorithm);
         $key = $this->getKey($this->activeKeyId);

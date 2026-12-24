@@ -28,7 +28,7 @@ use Maatify\Crypto\KeyRotation\KeyStatusEnum;
  */
 final class StrictSingleActiveKeyPolicy implements KeyRotationPolicyInterface
 {
-    public function validate(KeyProviderInterface $provider): void
+    public function validate(#[\SensitiveParameter] KeyProviderInterface $provider): void
     {
         $activeCount = 0;
 
@@ -49,7 +49,7 @@ final class StrictSingleActiveKeyPolicy implements KeyRotationPolicyInterface
         }
     }
 
-    public function encryptionKey(KeyProviderInterface $provider): CryptoKeyInterface
+    public function encryptionKey(#[\SensitiveParameter] KeyProviderInterface $provider): CryptoKeyInterface
     {
         $this->validate($provider);
 
@@ -63,7 +63,7 @@ final class StrictSingleActiveKeyPolicy implements KeyRotationPolicyInterface
         return $active;
     }
 
-    public function decryptionKey(KeyProviderInterface $provider, string $keyId): CryptoKeyInterface
+    public function decryptionKey(#[\SensitiveParameter] KeyProviderInterface $provider, string $keyId): CryptoKeyInterface
     {
         try {
             $key = $provider->find($keyId);

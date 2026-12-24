@@ -11,7 +11,7 @@ final class HKDFKeyDeriver
      * Assumes high-entropy root key provided by KeyRotation.
      */
     public function derive(
-        string $rootKey,
+        #[\SensitiveParameter] string $rootKey,
         string $context,
         int $length
     ): string {

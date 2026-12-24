@@ -14,7 +14,7 @@ final class HKDFService
     }
 
     public function deriveKey(
-        string $rootKey,
+        #[\SensitiveParameter] string $rootKey,
         HKDFContext $context,
         int $length
     ): string {

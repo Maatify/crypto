@@ -36,7 +36,7 @@ final class InMemoryKeyProvider implements KeyProviderInterface
     /**
      * @param   iterable<CryptoKeyInterface>  $keys
      */
-    public function __construct(iterable $keys)
+    public function __construct(#[\SensitiveParameter] iterable $keys)
     {
         foreach ($keys as $key) {
             $this->keys[$key->id()] = $key;
