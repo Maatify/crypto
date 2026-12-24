@@ -49,7 +49,7 @@ final readonly class PasswordHasher implements PasswordHasherInterface
     /**
      * @throws PepperUnavailableException
      */
-    public function verify(#[\SensitiveParameter] string $plain, string $storedHash): bool
+    public function verify(#[\SensitiveParameter] string $plain, #[\SensitiveParameter] string $storedHash): bool
     {
         $pepper = $this->pepperProvider->getPepper();
 
@@ -62,7 +62,7 @@ final readonly class PasswordHasher implements PasswordHasherInterface
         return password_verify($peppered, $storedHash);
     }
 
-    public function needsRehash(string $storedHash): bool
+    public function needsRehash(#[\SensitiveParameter] string $storedHash): bool
     {
         return password_needs_rehash(
             $storedHash,

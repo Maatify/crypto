@@ -132,6 +132,9 @@ final class SecretsInTracesTest extends TestCase
         yield 'password cannot be verified without a pepper' => [
             static fn () => self::hasher()->verify(self::SECRET, 'stored-hash'),
         ];
+        yield 'stored hash cannot be verified without a pepper' => [
+            static fn () => self::hasher()->verify('plain', self::SECRET),
+        ];
         yield 'key provider has no active key' => [
             static fn () => new InMemoryKeyProvider([self::inactiveKey()]),
         ];
@@ -164,6 +167,7 @@ final class SecretsInTracesTest extends TestCase
     {
         yield 'HKDF policy root key' => [[HKDFPolicy::class, 'assertValidRootKey'], 'rootKey'];
         yield 'HKDF deriver root key' => [[HKDFKeyDeriver::class, 'derive'], 'rootKey'];
+        yield 'stored password hash' => [[PasswordHasher::class, 'needsRehash'], 'storedHash'];
         yield 'key material' => [[CryptoKeyDTO::class, '__construct'], 'material'];
     }
 
