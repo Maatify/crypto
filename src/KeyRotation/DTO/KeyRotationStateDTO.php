@@ -26,9 +26,9 @@ final readonly class KeyRotationStateDTO
      * @param   list<CryptoKeyInterface>  $retiredKeys
      */
     public function __construct(
-        public CryptoKeyInterface $activeKey,
-        public array $inactiveKeys,
-        public array $retiredKeys
+        #[\SensitiveParameter] public CryptoKeyInterface $activeKey,
+        #[\SensitiveParameter] public array $inactiveKeys,
+        #[\SensitiveParameter] public array $retiredKeys
     ) {
     }
 }

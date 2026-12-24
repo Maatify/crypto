@@ -12,7 +12,7 @@ final class HKDFPolicy
     public const MIN_ROOT_KEY_LENGTH = 32; // bytes
     public const MAX_OUTPUT_LENGTH   = 64; // bytes (SHA-256 limit)
 
-    public static function assertValidRootKey(string $rootKey): void
+    public static function assertValidRootKey(#[\SensitiveParameter] string $rootKey): void
     {
         if (strlen($rootKey) < self::MIN_ROOT_KEY_LENGTH) {
             throw new InvalidRootKeyException(

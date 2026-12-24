@@ -23,8 +23,8 @@ use Maatify\Crypto\Reversible\ReversibleCryptoService;
 final readonly class CryptoProvider
 {
     public function __construct(
-        private CryptoContextFactory $contextFactory,
-        private CryptoDirectFactory $directFactory
+        #[\SensitiveParameter] private CryptoContextFactory $contextFactory,
+        #[\SensitiveParameter] private CryptoDirectFactory $directFactory
     ) {
     }
 

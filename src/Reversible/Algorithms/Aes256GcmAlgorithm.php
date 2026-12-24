@@ -44,7 +44,7 @@ final class Aes256GcmAlgorithm implements ReversibleCryptoAlgorithmInterface
         return ReversibleCryptoAlgorithmEnum::AES_256_GCM;
     }
 
-    public function encrypt(string $plain, string $key): ReversibleCryptoEncryptionResultDTO
+    public function encrypt(#[\SensitiveParameter] string $plain, #[\SensitiveParameter] string $key): ReversibleCryptoEncryptionResultDTO
     {
         $this->assertKeyLength($key);
 
@@ -85,7 +85,7 @@ final class Aes256GcmAlgorithm implements ReversibleCryptoAlgorithmInterface
 
     public function decrypt(
         string $cipher,
-        string $key,
+        #[\SensitiveParameter] string $key,
         ReversibleCryptoMetadataDTO $metadata
     ): string {
         $this->assertKeyLength($key);
@@ -127,7 +127,7 @@ final class Aes256GcmAlgorithm implements ReversibleCryptoAlgorithmInterface
     /**
      * Ensures the provided key is exactly 256-bit (32 bytes).
      */
-    private function assertKeyLength(string $key): void
+    private function assertKeyLength(#[\SensitiveParameter] string $key): void
     {
         if (strlen($key) !== 32) {
             throw new RuntimeException(

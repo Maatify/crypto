@@ -25,7 +25,7 @@ use Maatify\Crypto\Reversible\ReversibleCryptoService;
 final readonly class CryptoDirectFactory
 {
     public function __construct(
-        private KeyRotationService $keyRotation,
+        #[\SensitiveParameter] private KeyRotationService $keyRotation,
         private ReversibleCryptoAlgorithmRegistry $registry
     ) {
     }

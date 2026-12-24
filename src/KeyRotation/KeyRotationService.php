@@ -30,7 +30,7 @@ use Maatify\Crypto\KeyRotation\Exceptions\KeyRotationException;
 final readonly class KeyRotationService
 {
     public function __construct(
-        private KeyProviderInterface $provider,
+        #[\SensitiveParameter] private KeyProviderInterface $provider,
         private KeyRotationPolicyInterface $policy
     ) {
     }

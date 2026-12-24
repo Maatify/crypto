@@ -12,7 +12,7 @@ use Maatify\Crypto\Password\Pepper\PasswordPepperProviderInterface;
 final readonly class PasswordHasher implements PasswordHasherInterface
 {
     public function __construct(
-        private PasswordPepperProviderInterface $pepperProvider,
+        #[\SensitiveParameter] private PasswordPepperProviderInterface $pepperProvider,
         private ArgonPolicyDTO $argonPolicy
     ) {
 
@@ -22,7 +22,7 @@ final readonly class PasswordHasher implements PasswordHasherInterface
      * @throws PepperUnavailableException
      * @throws HashingFailedException
      */
-    public function hash(string $plain): string
+    public function hash(#[\SensitiveParameter] string $plain): string
     {
         $pepper = $this->pepperProvider->getPepper();
 
@@ -49,7 +49,7 @@ final readonly class PasswordHasher implements PasswordHasherInterface
     /**
      * @throws PepperUnavailableException
      */
-    public function verify(string $plain, string $storedHash): bool
+    public function verify(#[\SensitiveParameter] string $plain, #[\SensitiveParameter] string $storedHash): bool
     {
         $pepper = $this->pepperProvider->getPepper();
 
@@ -62,7 +62,7 @@ final readonly class PasswordHasher implements PasswordHasherInterface
         return password_verify($peppered, $storedHash);
     }
 
-    public function needsRehash(string $storedHash): bool
+    public function needsRehash(#[\SensitiveParameter] string $storedHash): bool
     {
         return password_needs_rehash(
             $storedHash,

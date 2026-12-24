@@ -30,7 +30,7 @@ final readonly class CryptoContextFactory
     private const KEY_LENGTH = 32;
 
     public function __construct(
-        private KeyRotationService $keyRotation,
+        #[\SensitiveParameter] private KeyRotationService $keyRotation,
         private HKDFService $hkdf,
         private ReversibleCryptoAlgorithmRegistry $registry
     ) {

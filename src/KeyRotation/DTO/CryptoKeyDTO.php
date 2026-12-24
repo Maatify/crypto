@@ -22,7 +22,7 @@ final readonly class CryptoKeyDTO implements CryptoKeyInterface
 {
     public function __construct(
         private string $id,
-        private string $material,
+        #[\SensitiveParameter] private string $material,
         private KeyStatusEnum $status,
         private DateTimeImmutable $createdAt
     ) {
